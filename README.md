@@ -49,6 +49,18 @@ Broker        mqtts://<你的 broker>:8883
 
 ## 协议
 
+消息遵守 dsh-mqtt-bridge 的三级 ID 约定：**进程 → 会话 → 消息**。
+
+| 层 | 字段 | 客户端取值 |
+|---|---|---|
+| 进程 | `from.node` | 本机节点 ID（默认 `windows-client`） |
+| 会话 | `from.session` | 每个对话一个 UUID，首次使用时生成并持久化到 `client-sessions.json` |
+| 消息 | `id` / `correlationId` | 每条消息一个 UUID |
+
+回复地址用会话层：`replyTo = dsh/v1/<本机节点>/inbox/session:<客户端会话ID>`，
+所以对端回消息时能回到发起对话的那个窗口，而不是笼统的节点收件箱。
+
+
 消息体是 DSH [dsh-mqtt-bridge](https://github.com/KRTLowe/dsh-mqtt-bridge) 的信封格式：
 
 ```

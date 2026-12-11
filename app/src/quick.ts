@@ -1,7 +1,7 @@
 import { invoke } from '@tauri-apps/api/core'
 import { listen } from '@tauri-apps/api/event'
 
-interface SessionEntry { key: string; node: string; sessionId?: string; alias?: string; label: string; lastText?: string; lastAt?: number }
+interface SessionEntry { key: string; node: string; sessionId?: string; alias?: string; label: string; lastText?: string; lastAt?: number; clientSession?: string }
 const DEFAULT: SessionEntry = { key: 'node-a/kaya', node: 'node-a', alias: 'kaya', label: 'kaya' }
 
 function active(): SessionEntry {
@@ -38,7 +38,7 @@ async function send() {
   const s = active()
   input.value = ''
   try {
-    await invoke('send_message', { text, node: s.node, sessionId: s.sessionId || null, alias: s.alias || null })
+    await invoke('send_message', { text, node: s.node, sessionId: s.sessionId || null, alias: s.alias || null, clientSession: s.clientSession || null })
     appendHistory(s, 'me', text)
     toast('已发送')
   } catch (e) { toast('发送失败：' + String(e)) }

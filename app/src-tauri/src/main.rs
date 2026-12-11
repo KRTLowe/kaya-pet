@@ -39,6 +39,8 @@ impl Default for Config {
 struct AppState {
     config: Mutex<Config>,
     client: Mutex<Option<AsyncClient>>,
+    /// 客户端自己的会话 ID（三级 ID 里的「会话」层），每个对话一个，持久化。
+    client_session: Mutex<String>,
 }
 
 static GENERATION: AtomicU64 = AtomicU64::new(0);
@@ -62,6 +64,30 @@ struct MessagePayload {
     from: String,
     session: String,
     topic: String,
+}
+
+fn client_session_path(app: &tauri::AppHandle) -> Result<std::path::PathBuf, String> {
+    let dir = app.path().app_config_dir().map_err(|e| e.to_string())?;
+    std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+    Ok(dir.join("client-sessions.json"))
+}
+
+fn load_client_session(app: &tauri::AppHandle) -> String {
+    if let Ok(path) = client_session_path(app) {
+        if let Ok(raw) = std::fs::read_to_string(&path) {
+            if let Ok(v) = serde_json::from_str::<serde_json::Value>(&raw) {
+                if let Some(id) = v["sessionId"].as_str() {
+                    if !id.is_empty() {
+                        return id.to_string();
+                    }
+                }
+            }
+        }
+        let id = uuid::Uuid::new_v4().to_string();
+        let _ = std::fs::write(&path, serde_json::json!({ "sessionId": id }).to_string());
+        return id;
+    }
+    uuid::Uuid::new_v4().to_string()
 }
 
 fn config_path(app: &tauri::AppHandle) -> Result<std::path::PathBuf, String> {
@@ -98,8 +124,12 @@ async fn send_message(
     node: Option<String>,
     session_id: Option<String>,
     alias: Option<String>,
+    client_session: Option<String>,
 ) -> Result<String, String> {
     let cfg = state.config.lock().unwrap().clone();
+    let from_session = client_session
+        .filter(|v| !v.is_empty())
+        .unwrap_or_else(|| state.client_session.lock().unwrap().clone());
     let client = {
         let guard = state.client.lock().unwrap();
         guard.clone().ok_or_else(|| "MQTT 尚未连接".to_string())?
@@ -125,10 +155,10 @@ async fn send_message(
         "ts": now,
         "type": "prompt",
         "intent": "send",
-        "from": { "node": cfg.node_id, "alias": cfg.alias },
+        "from": { "node": cfg.node_id, "session": from_session, "alias": cfg.alias },
         "to": to,
         "expectReply": true,
-        "replyTo": format!("dsh/v1/{}/inbox/{}", cfg.node_id, cfg.alias),
+        "replyTo": format!("dsh/v1/{}/inbox/session:{}", cfg.node_id, from_session),
         "correlationId": id,
         "hops": 1,
         "maxHops": 3,
@@ -164,8 +194,12 @@ async fn spawn_session(
     node: String,
     task: String,
     alias: Option<String>,
+    client_session: Option<String>,
 ) -> Result<String, String> {
     let cfg = state.config.lock().unwrap().clone();
+    let from_session = client_session
+        .filter(|v| !v.is_empty())
+        .unwrap_or_else(|| state.client_session.lock().unwrap().clone());
     let client = {
         let guard = state.client.lock().unwrap();
         guard.clone().ok_or_else(|| "MQTT 尚未连接".to_string())?
@@ -178,10 +212,10 @@ async fn spawn_session(
         "ts": chrono::Utc::now().to_rfc3339(),
         "type": "spawn",
         "intent": "spawn",
-        "from": { "node": cfg.node_id, "alias": cfg.alias },
+        "from": { "node": cfg.node_id, "session": from_session, "alias": cfg.alias },
         "to": { "kind": "node", "node": node },
         "expectReply": true,
-        "replyTo": format!("dsh/v1/{}/inbox/{}", cfg.node_id, cfg.alias),
+        "replyTo": format!("dsh/v1/{}/inbox/session:{}", cfg.node_id, from_session),
         "correlationId": id,
         "hops": 1,
         "maxHops": 3,
@@ -465,7 +499,12 @@ fn main() {
                 .ok()
                 .and_then(|raw| serde_json::from_str::<Config>(&raw).ok())
                 .unwrap_or_default();
-            app.manage(AppState { config: Mutex::new(cfg), client: Mutex::new(None) });
+            let client_session = load_client_session(app.handle());
+            app.manage(AppState {
+                config: Mutex::new(cfg),
+                client: Mutex::new(None),
+                client_session: Mutex::new(client_session),
+            });
             Ok(())
         })
         // 关闭窗口时只隐藏，销毁后就没法再打开了（设置页二次点击打不开的根因）。

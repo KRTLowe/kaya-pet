@@ -1,7 +1,7 @@
 import { invoke } from '@tauri-apps/api/core'
 import { listen, emit } from '@tauri-apps/api/event'
 
-interface SessionEntry { key: string; node: string; sessionId?: string; alias?: string; label: string; lastText?: string; lastAt?: number }
+interface SessionEntry { key: string; node: string; sessionId?: string; alias?: string; label: string; lastText?: string; lastAt?: number; clientSession?: string }
 interface Msg { role: 'me' | 'them'; text: string; ts: number }
 
 const DEFAULT: SessionEntry = { key: 'node-a/kaya', node: 'node-a', alias: 'kaya', label: 'kaya' }
@@ -30,6 +30,19 @@ function load() {
 }
 function save() { localStorage.setItem('kaya-pet-sessions', JSON.stringify(sessions)) }
 function labelOf(s: SessionEntry) { return s.sessionId ? s.sessionId : (s.alias || s.label || s.key) }
+function ensureClientSession(entry: SessionEntry | undefined): string {
+  if (!entry) return ''
+  if (!entry.clientSession) {
+    entry.clientSession = crypto.randomUUID()
+    save()
+  }
+  return entry.clientSession
+}
+
+function activeEntry(): SessionEntry | undefined {
+  return sessions.find((s) => s.key === activeKey)
+}
+
 function keyOf(node: string, sessionId?: string, alias?: string) {
   return `${node}/${sessionId ? 'session:' + sessionId : alias}`
 }
@@ -94,7 +107,7 @@ function addSession() {
   if (!node) return
   const key = keyOf(node, sid, alias || 'kaya')
   if (sessions.find((s) => s.key === key)) return
-  const entry: SessionEntry = { key, node, ...(sid ? { sessionId: sid } : {}), ...(alias ? { alias } : {}), label: sid || alias || key }
+  const entry: SessionEntry = { key, node, ...(sid ? { sessionId: sid } : {}), ...(alias ? { alias } : {}), label: sid || alias || key, clientSession: crypto.randomUUID() }
   sessions.push(entry); save(); selected = key; renderList(); renderDetail()
   ;($('add-session') as HTMLInputElement).value = ''
 }
@@ -105,7 +118,7 @@ async function spawnChat() {
   spawnBtn().disabled = true
   setSpawnNote('正在请求 Kaya 开新会话…')
   try {
-    await invoke('spawn_session', { node: 'node-a', task, alias: null })
+    await invoke('spawn_session', { node: 'node-a', task, alias: null, clientSession: ensureClientSession(activeEntry()) })
     window.clearTimeout(spawnTimer)
     spawnTimer = window.setTimeout(() => {
       if (spawnBtn().disabled) {
@@ -178,6 +191,7 @@ void listen('mqtt-spawn', (e: any) => {
     ...(p.alias ? { alias: p.alias } : {}),
     ...(p.session_id ? { sessionId: p.session_id } : {}),
     label: p.alias || p.session_id,
+    clientSession: crypto.randomUUID(),
   }
   if (!sessions.find((s) => s.key === entry.key)) sessions.push(entry)
   save()
