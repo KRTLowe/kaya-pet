@@ -230,12 +230,24 @@ function applyStatus(st: { state?: string; detail?: string }) {
   else if (state === 'receipt') { el.textContent = 'MQTT 已连接 · 回执 ' + (st.detail || ''); el.className = 'conn-note on' }
   else if (state === 'error') { el.textContent = 'MQTT 异常：' + (st.detail || ''); el.className = 'conn-note err' }
   else if (state === 'connecting') { el.textContent = '正在连接 MQTT…'; el.className = 'conn-note' }
+  else if (state === 'idle') { el.textContent = 'MQTT 尚未启动连接'; el.className = 'conn-note err' }
   else { el.textContent = 'MQTT ' + state; el.className = 'conn-note' }
 }
 
 void listen('mqtt-status', (e: any) => applyStatus(e.payload))
-invoke('mqtt_state').then((st) => applyStatus(st as any)).catch(() => {})
-window.addEventListener('focus', () => { invoke('mqtt_state').then((st) => applyStatus(st as any)).catch(() => {}) })
+
+async function refreshStatus() {
+  try {
+    const st: any = await invoke('mqtt_state')
+    applyStatus(st)
+    // 没连过就主动拉起一次（主窗口可能还没走到 connect）
+    if (st?.state === 'idle') await invoke('connect').catch(() => {})
+  } catch { /* 忽略 */ }
+}
+
+void refreshStatus()
+window.addEventListener('focus', () => void refreshStatus())
+setInterval(() => { void refreshStatus() }, 2500)
 
 // Kaya 发来的消息
 void listen('mqtt-message', (e: any) => {

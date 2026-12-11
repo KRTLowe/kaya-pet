@@ -100,6 +100,31 @@ fn load_client_session(app: &tauri::AppHandle) -> String {
     uuid::Uuid::new_v4().to_string()
 }
 
+fn window_state_path(app: &tauri::AppHandle) -> Result<std::path::PathBuf, String> {
+    let dir = app.path().app_config_dir().map_err(|e| e.to_string())?;
+    std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+    Ok(dir.join("window.json"))
+}
+
+/// 记住主窗口的「左下角锚点」（x + 底边），气泡把窗口加高时锚点不变。
+fn save_window_anchor(app: &tauri::AppHandle, window: &tauri::Window) {
+    let (Ok(pos), Ok(size)) = (window.outer_position(), window.outer_size()) else { return };
+    let Ok(path) = window_state_path(app) else { return };
+    let value = serde_json::json!({ "x": pos.x, "bottom": pos.y + size.height as i32 });
+    let _ = std::fs::write(path, value.to_string());
+}
+
+fn restore_window_anchor(app: &tauri::AppHandle) {
+    let Ok(path) = window_state_path(app) else { return };
+    let Ok(raw) = std::fs::read_to_string(path) else { return };
+    let Ok(value) = serde_json::from_str::<serde_json::Value>(&raw) else { return };
+    let (Some(x), Some(bottom)) = (value["x"].as_i64(), value["bottom"].as_i64()) else { return };
+    let Some(window) = app.get_webview_window("main") else { return };
+    let Ok(size) = window.outer_size() else { return };
+    let y = bottom - size.height as i64;
+    let _ = window.set_position(tauri::PhysicalPosition::new(x as i32, y as i32));
+}
+
 fn config_path(app: &tauri::AppHandle) -> Result<std::path::PathBuf, String> {
     let dir = app.path().app_config_dir().map_err(|e| e.to_string())?;
     std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
@@ -251,7 +276,14 @@ fn take_spawn_result(state: State<'_, AppState>) -> Option<SpawnPayload> {
 /// 查询当前 MQTT 状态（窗口打开时补一次，避免只依赖事件错过）。
 #[tauri::command]
 fn mqtt_state(state: State<'_, AppState>) -> StatusPayload {
-    state.last_status.lock().unwrap().clone()
+    let mut st = state.last_status.lock().unwrap().clone();
+    // 从未连过（或还没走到状态机）时，给出更准确的提示
+    if st.state == "unknown" {
+        let started = state.client.lock().unwrap().is_some();
+        st.state = if started { "connecting".into() } else { "idle".into() };
+        st.detail = if started { "连接中…".into() } else { "尚未启动连接".into() };
+    }
+    st
 }
 
 #[tauri::command]
@@ -592,13 +624,22 @@ fn main() {
                 last_spawn: Mutex::new(None),
                 last_status: Mutex::new(StatusPayload::default()),
             });
+            restore_window_anchor(app.handle());
             Ok(())
         })
         // 关闭窗口时只隐藏，销毁后就没法再打开了（设置页二次点击打不开的根因）。
         .on_window_event(|window, event| {
-            if let tauri::WindowEvent::CloseRequested { api, .. } = event {
-                api.prevent_close();
-                let _ = window.hide();
+            match event {
+                tauri::WindowEvent::CloseRequested { api, .. } => {
+                    api.prevent_close();
+                    let _ = window.hide();
+                }
+                tauri::WindowEvent::Moved(_) => {
+                    if window.label() == "main" {
+                        save_window_anchor(window.app_handle(), window);
+                    }
+                }
+                _ => {}
             }
         })
         .invoke_handler(tauri::generate_handler![get_config, save_config, connect, send_message, show_sessions, hide_window, set_always_on_top, cursor_relative, open_url, mqtt_state, set_window_height, take_spawn_result, set_click_through, show_quick, show_settings, spawn_session])
