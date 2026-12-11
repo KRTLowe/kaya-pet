@@ -41,6 +41,8 @@ struct AppState {
     client: Mutex<Option<AsyncClient>>,
     /// 客户端自己的会话 ID（三级 ID 里的「会话」层），每个对话一个，持久化。
     client_session: Mutex<String>,
+    /// 最近一次 spawn 结果，供前端轮询兜底（事件可能被窗口节流错过）。
+    last_spawn: Mutex<Option<SpawnPayload>>,
 }
 
 static GENERATION: AtomicU64 = AtomicU64::new(0);
@@ -231,6 +233,12 @@ async fn spawn_session(
     Ok(id)
 }
 
+/// 取走最近一次 spawn 结果（返一次后清空），供前端轮询兜底。
+#[tauri::command]
+fn take_spawn_result(state: State<'_, AppState>) -> Option<SpawnPayload> {
+    state.last_spawn.lock().unwrap().take()
+}
+
 #[tauri::command]
 fn set_click_through(window: tauri::Window, ignore: bool) -> Result<(), String> {
     window.set_ignore_cursor_events(ignore).map_err(|e| e.to_string())
@@ -339,11 +347,13 @@ fn spawn_mqtt(app: tauri::AppHandle, cfg: Config) {
                                 .unwrap_or(false);
                         if is_spawn {
                             if let Ok(inner) = serde_json::from_str::<serde_json::Value>(&text) {
-                                let _ = app.emit("mqtt-spawn", SpawnPayload {
+                                let payload = SpawnPayload {
                                     session_id: inner["sessionId"].as_str().unwrap_or("").to_string(),
                                     alias: inner["alias"].as_str().unwrap_or("").to_string(),
                                     address: inner["address"].as_str().unwrap_or("").to_string(),
-                                });
+                                };
+                                *app.state::<AppState>().last_spawn.lock().unwrap() = Some(payload.clone());
+                                let _ = app.emit("mqtt-spawn", payload);
                             }
                         } else if !text.is_empty() {
                             let session = value["from"]["session"].as_str().unwrap_or("").to_string();
@@ -504,6 +514,7 @@ fn main() {
                 config: Mutex::new(cfg),
                 client: Mutex::new(None),
                 client_session: Mutex::new(client_session),
+                last_spawn: Mutex::new(None),
             });
             Ok(())
         })
@@ -514,7 +525,7 @@ fn main() {
                 let _ = window.hide();
             }
         })
-        .invoke_handler(tauri::generate_handler![get_config, save_config, connect, send_message, show_sessions, hide_window, set_always_on_top, cursor_relative, set_click_through, show_quick, show_settings, spawn_session])
+        .invoke_handler(tauri::generate_handler![get_config, save_config, connect, send_message, show_sessions, hide_window, set_always_on_top, cursor_relative, take_spawn_result, set_click_through, show_quick, show_settings, spawn_session])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
 }

@@ -38,3 +38,7 @@ aside{width:280px;border-right:1px solid #e6e8eb;display:flex;flex-direction:col
 .spawn-note{font-size:11px;line-height:1.45;color:#2f6fed;min-height:14px;word-break:break-all}
 .spawn-note.bad{color:#c0392b}
 .spawn-note.good{color:#1c7c3c}
+
+.conn-note{font-size:11px;color:#8a8f99;margin-right:12px}
+.conn-note.on{color:#1c7c3c}
+.conn-note.err{color:#c0392b}

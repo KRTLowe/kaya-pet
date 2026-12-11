@@ -112,6 +112,32 @@ function addSession() {
   ;($('add-session') as HTMLInputElement).value = ''
 }
 
+function applySpawnResult(p: { session_id?: string; alias?: string; address?: string }) {
+  const sessionId = p?.session_id || ''
+  const alias = p?.alias || ''
+  if (!alias && !sessionId) return false
+  const entry: SessionEntry = {
+    key: sessionId ? keyOf('node-a', sessionId, alias) : keyOf('node-a', undefined, alias),
+    node: 'node-a',
+    ...(alias ? { alias } : {}),
+    ...(sessionId ? { sessionId } : {}),
+    label: alias || sessionId,
+    clientSession: crypto.randomUUID(),
+  }
+  if (!sessions.find((s) => s.key === entry.key)) sessions.push(entry)
+  save()
+  selected = entry.key
+  activeKey = entry.key
+  localStorage.setItem('kaya-pet-active', JSON.stringify(entry))
+  void emit('active-session-changed', entry)
+  window.clearTimeout(spawnTimer)
+  spawnBtn().disabled = false
+  setSpawnNote(`已创建并激活：${entry.label}`, 'good')
+  ;($('spawn-task') as HTMLInputElement).value = ''
+  renderList(); renderDetail()
+  return true
+}
+
 async function spawnChat() {
   const input = $('spawn-task') as HTMLInputElement
   const task = input.value.trim() || '你好，我们来聊聊。'
@@ -119,16 +145,23 @@ async function spawnChat() {
   setSpawnNote('正在请求 Kaya 开新会话…')
   try {
     await invoke('spawn_session', { node: 'node-a', task, alias: null, clientSession: ensureClientSession(activeEntry()) })
-    window.clearTimeout(spawnTimer)
-    spawnTimer = window.setTimeout(() => {
-      if (spawnBtn().disabled) {
-        spawnBtn().disabled = false
-        setSpawnNote('未收到响应：Kaya 可能离线，或没放行 windows-client', 'bad')
-      }
-    }, 15000)
   } catch (e) {
     spawnBtn().disabled = false
     setSpawnNote('发送失败：' + String(e) + '（先在「设置」里连接 MQTT）', 'bad')
+    return
+  }
+  // 事件可能被隐藏窗口节流错过：同时轮询后端缓存的 spawn 结果
+  setSpawnNote('已发送，等待 Kaya 返回新会话…')
+  for (let i = 0; i < 45; i++) {
+    await new Promise((r) => setTimeout(r, 700))
+    try {
+      const res = await invoke('take_spawn_result')
+      if (res && applySpawnResult(res as any)) return
+    } catch { /* 忽略 */ }
+  }
+  if (spawnBtn().disabled) {
+    spawnBtn().disabled = false
+    setSpawnNote('未收到响应：Kaya 可能离线，或没放行 windows-client', 'bad')
   }
 }
 
@@ -177,33 +210,24 @@ $('spawn-btn').addEventListener('click', () => void spawnChat())
 $('cfg-save').addEventListener('click', () => void saveConfig())
 void listen('open-settings', () => showTab('settings'))
 
-// Kaya 回传的新会话信息
+// Kaya 回传的新会话信息（事件路径）
 void listen('mqtt-spawn', (e: any) => {
-  const p = e.payload as { session_id: string; alias: string; address: string }
-  if (!p?.alias && !p?.session_id) {
+  const p = e.payload as { session_id?: string; alias?: string; address?: string }
+  if (!applySpawnResult(p || {})) {
     spawnBtn().disabled = false
     setSpawnNote('新会话创建失败（Kaya 未返回 sessionId / alias）', 'bad')
-    return
   }
-  const entry: SessionEntry = {
-    key: p.session_id ? keyOf('node-a', p.session_id, p.alias) : keyOf('node-a', undefined, p.alias),
-    node: 'node-a',
-    ...(p.alias ? { alias: p.alias } : {}),
-    ...(p.session_id ? { sessionId: p.session_id } : {}),
-    label: p.alias || p.session_id,
-    clientSession: crypto.randomUUID(),
-  }
-  if (!sessions.find((s) => s.key === entry.key)) sessions.push(entry)
-  save()
-  selected = entry.key
-  activeKey = entry.key
-  localStorage.setItem('kaya-pet-active', JSON.stringify(entry))
-  void emit('active-session-changed', entry)
-  window.clearTimeout(spawnTimer)
-  spawnBtn().disabled = false
-  setSpawnNote(`已创建并激活：${entry.label}`, 'good')
-  ;($('spawn-task') as HTMLInputElement).value = ''
-  renderList(); renderDetail()
+})
+
+// 连接状态显示，便于排查
+void listen('mqtt-status', (e: any) => {
+  const st = e.payload as { state: string; detail?: string }
+  const el = $('conn-note')
+  if (!el) return
+  if (st.state === 'connected') { el.textContent = 'MQTT 已连接'; el.className = 'conn-note on' }
+  else if (st.state === 'error') { el.textContent = 'MQTT 异常：' + (st.detail || ''); el.className = 'conn-note err' }
+  else if (st.state === 'receipt') { el.textContent = 'MQTT 已连接 · 回执 ' + (st.detail || ''); el.className = 'conn-note on' }
+  else { el.textContent = 'MQTT ' + st.state; el.className = 'conn-note' }
 })
 
 // Kaya 发来的消息
