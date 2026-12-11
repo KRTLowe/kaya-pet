@@ -239,6 +239,58 @@ fn take_spawn_result(state: State<'_, AppState>) -> Option<SpawnPayload> {
     state.last_spawn.lock().unwrap().take()
 }
 
+/// 用系统默认浏览器打开链接（避免 WebView 内部导航）。
+#[tauri::command]
+fn open_url(url: String) -> Result<(), String> {
+    let trimmed = url.trim();
+    let ok = trimmed.starts_with("http://")
+        || trimmed.starts_with("https://")
+        || trimmed.starts_with("mailto:")
+        || trimmed.starts_with("tel:");
+    if !ok {
+        return Err(format!("unsupported url: {trimmed}"));
+    }
+    #[cfg(target_os = "windows")]
+    let mut cmd = {
+        let mut c = std::process::Command::new("cmd");
+        c.args(["/C", "start", "", trimmed]);
+        c
+    };
+    #[cfg(target_os = "macos")]
+    let mut cmd = {
+        let mut c = std::process::Command::new("open");
+        c.arg(trimmed);
+        c
+    };
+    #[cfg(all(unix, not(target_os = "macos")))]
+    let mut cmd = {
+        let mut c = std::process::Command::new("xdg-open");
+        c.arg(trimmed);
+        c
+    };
+    cmd.spawn().map(|_| ()).map_err(|e| e.to_string())
+}
+
+/// 调整主窗口高度，并保持底边不动（气泡出现时向上长）。
+#[tauri::command]
+fn set_window_height(window: tauri::Window, height: f64) -> Result<(), String> {
+    if !(120.0..1200.0).contains(&height) {
+        return Err(format!("invalid height {height}"));
+    }
+    let scale = window.scale_factor().map_err(|e| e.to_string())?;
+    let current = window.outer_size().map_err(|e| e.to_string())?;
+    let pos = window.outer_position().map_err(|e| e.to_string())?;
+    let new_h_phys = (height * scale).round() as i64;
+    let delta = current.height as i64 - new_h_phys;
+    window
+        .set_size(tauri::LogicalSize::new(280.0, height))
+        .map_err(|e| e.to_string())?;
+    window
+        .set_position(tauri::PhysicalPosition::new(pos.x, pos.y + delta as i32))
+        .map_err(|e| e.to_string())?;
+    Ok(())
+}
+
 #[tauri::command]
 fn set_click_through(window: tauri::Window, ignore: bool) -> Result<(), String> {
     window.set_ignore_cursor_events(ignore).map_err(|e| e.to_string())
@@ -525,7 +577,7 @@ fn main() {
                 let _ = window.hide();
             }
         })
-        .invoke_handler(tauri::generate_handler![get_config, save_config, connect, send_message, show_sessions, hide_window, set_always_on_top, cursor_relative, take_spawn_result, set_click_through, show_quick, show_settings, spawn_session])
+        .invoke_handler(tauri::generate_handler![get_config, save_config, connect, send_message, show_sessions, hide_window, set_always_on_top, cursor_relative, open_url, set_window_height, take_spawn_result, set_click_through, show_quick, show_settings, spawn_session])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
 }

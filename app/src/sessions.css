@@ -42,3 +42,22 @@ aside{width:280px;border-right:1px solid #e6e8eb;display:flex;flex-direction:col
 .conn-note{font-size:11px;color:#8a8f99;margin-right:12px}
 .conn-note.on{color:#1c7c3c}
 .conn-note.err{color:#c0392b}
+
+/* 气泡：与 kaya-beam 聊天气泡一致 */
+.msg{border-radius:12px 12px 12px 4px;box-shadow:0 1px 3px rgba(0,0,0,0.08)}
+.msg.me{border-radius:12px 12px 4px 12px}
+.msg .markdown-body{white-space:normal}
+.msg p,.msg ul,.msg ol,.msg blockquote,.msg pre,.msg table{margin:0 0 8px}
+.msg p:last-child,.msg ul:last-child,.msg ol:last-child,.msg blockquote:last-child,.msg pre:last-child,.msg table:last-child{margin-bottom:0}
+.msg ul,.msg ol{padding-left:18px}
+.msg h1,.msg h2,.msg h3{margin:0 0 8px;line-height:1.25}
+.msg h1{font-size:15px}.msg h2{font-size:14px}.msg h3{font-size:13px}
+.msg blockquote{padding-left:10px;border-left:3px solid #93c5fd;color:#64748b}
+.msg code{padding:1px 5px;border-radius:5px;background:rgba(127,127,127,0.15);font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12px}
+.msg pre{max-width:100%;overflow-x:auto;padding:8px;border-radius:8px;background:rgba(127,127,127,0.12)}
+.msg pre code{padding:0;background:transparent}
+.msg a{color:#2f6fed;text-decoration:underline;text-underline-offset:2px}
+.msg.me a{color:#fff}
+.msg.me code{background:rgba(255,255,255,0.18)}
+.msg table{display:block;max-width:100%;overflow-x:auto;border-collapse:collapse;font-size:12px}
+.msg th,.msg td{padding:4px 6px;border:1px solid rgba(148,163,184,0.6)}

@@ -1,7 +1,79 @@
-html, body { margin: 0; padding: 0; background: transparent; overflow: hidden; font-family: "Segoe UI", "PingFang SC", sans-serif; }
+html, body { margin: 0; padding: 0; background: transparent; overflow: hidden; font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; }
 #app { position: relative; width: 100vw; height: 100vh; user-select: none; }
-#stage-wrap { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); width: 100%; height: 100%; }
+/* 角色区固定高度：窗口为气泡临时加高时，角色不跟着放大 */
+#stage-wrap { position: absolute; left: 0; right: 0; bottom: 0; height: 360px; }
 #stage { width: 100%; height: 100%; display: block; cursor: grab; }
 #stage:active { cursor: grabbing; }
-#bubble { position: absolute; left: 50%; top: 4px; transform: translateX(-50%); max-width: 92%; background: rgba(255,255,255,0.97); color: #222; border-radius: 12px; padding: 8px 12px; font-size: 12px; line-height: 1.5; box-shadow: 0 6px 20px rgba(0,0,0,0.2); white-space: pre-wrap; z-index: 20; pointer-events: none; }
-.hidden { display: none !important; }
+
+/* 气泡：沿用 kaya-beam 的深色半透明 + 毛玻璃效果 */
+#bubble {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 262px;
+  overflow: visible;
+  background: rgba(0, 0, 0, 0.72);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  color: #f1f5f9;
+  font-size: 13px;
+  line-height: 1.5;
+  padding: 8px 12px;
+  border-radius: 10px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  word-break: break-word;
+  z-index: 20;
+  pointer-events: auto;
+}
+
+/* 内容区滚动，保证尾巴不被裁剪 */
+#bubble .bubble-inner {
+  max-height: 232px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255,255,255,0.35) transparent;
+}
+#bubble .bubble-inner::-webkit-scrollbar { width: 6px; }
+#bubble .bubble-inner::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.32); border-radius: 3px; }
+#bubble.hidden { display: none !important; }
+
+/* 尾巴：指向下方角色，颜色与气泡一致 */
+#bubble::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -6px;
+  transform: translateX(-50%);
+  width: 0;
+  height: 0;
+  border-left: 6px solid transparent;
+  border-right: 6px solid transparent;
+  border-top: 7px solid rgba(0, 0, 0, 0.72);
+}
+
+/* markdown 排版（与 kaya-beam 对齐） */
+#bubble .markdown-body, #bubble { white-space: normal; }
+#bubble p, #bubble ul, #bubble ol, #bubble blockquote, #bubble pre, #bubble table { margin: 0 0 8px; }
+#bubble p:last-child, #bubble ul:last-child, #bubble ol:last-child,
+#bubble blockquote:last-child, #bubble pre:last-child, #bubble table:last-child { margin-bottom: 0; }
+#bubble h1, #bubble h2, #bubble h3 { margin: 0 0 8px; line-height: 1.25; color: #fff; }
+#bubble h1 { font-size: 17px; }
+#bubble h2 { font-size: 16px; }
+#bubble h3 { font-size: 15px; }
+#bubble ul, #bubble ol { padding-left: 18px; }
+#bubble blockquote { padding-left: 10px; border-left: 3px solid rgba(147, 197, 253, 0.85); color: #cbd5e1; }
+#bubble code {
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.12);
+  color: #dbeafe;
+  font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
+  font-size: 12px;
+}
+#bubble pre { max-width: 100%; overflow-x: auto; padding: 8px; border-radius: 8px; background: rgba(255, 255, 255, 0.1); }
+#bubble pre code { padding: 0; background: transparent; color: inherit; white-space: pre; }
+#bubble table { display: block; max-width: 100%; overflow-x: auto; border-collapse: collapse; font-size: 12px; }
+#bubble th, #bubble td { padding: 4px 6px; border: 1px solid rgba(148, 163, 184, 0.7); }
+#bubble th { background: rgba(255, 255, 255, 0.08); }
+#bubble img { max-width: 100%; max-height: 160px; border-radius: 8px; }
+#bubble a { color: #93c5fd; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }

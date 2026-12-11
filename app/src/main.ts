@@ -3,6 +3,7 @@ import { DEFAULT_RIG_PARAMS } from './engine/presets'
 import { createInitialPhysicsState, stepPhysics, triggerBounceImpulse } from './engine/physics'
 import { createIdleDirector, stepIdleDirector } from './engine/idleChoreographer'
 import type { AvatarModel, RigParams } from './types/rig'
+import { renderMarkdown, installLinkHandler } from './lib/markdown'
 
 // ---------- Tauri 桥 ----------
 const isTauri = typeof (window as any).__TAURI_INTERNALS__ !== 'undefined'
@@ -22,15 +23,33 @@ const $ = (id: string) => document.getElementById(id) as HTMLElement
 const bubble = $('bubble')
 
 let bubbleUntil = 0
+const BASE_WINDOW_HEIGHT = 360
+/** 气泡底边距窗口底部的距离（正好贴在角色头顶上方）。 */
+const BUBBLE_BOTTOM = 262
+
+/** 气泡出现时把窗口向上加高，角色位置不变。 */
+async function fitBubbleWindow() {
+  if (!isTauri) return
+  const inner = bubble.querySelector('.bubble-inner') as HTMLElement | null
+  const contentH = inner ? inner.scrollHeight : bubble.scrollHeight
+  const h = Math.min(232, Math.max(48, contentH + 16))
+  const height = Math.max(BASE_WINDOW_HEIGHT, BUBBLE_BOTTOM + h + 10)
+  try { await invoke('set_window_height', { height }) } catch { /* 忽略 */ }
+}
+
 function showBubble(text: string) {
-  bubble.textContent = text
+  bubble.innerHTML = `<div class="bubble-inner"><div class="markdown-body">${renderMarkdown(text)}</div></div>`
+  const inner = bubble.querySelector('.bubble-inner') as HTMLElement | null
+  if (inner) inner.scrollTop = 0
   bubble.classList.remove('hidden')
-  bubbleUntil = performance.now() + 8000
+  void fitBubbleWindow()
+  bubbleUntil = performance.now() + 10000
   clearTimeout((showBubble as any)._t)
   ;(showBubble as any)._t = setTimeout(() => {
     bubble.classList.add('hidden')
     bubbleUntil = 0
-  }, 8000)
+    if (isTauri) void invoke('set_window_height', { height: BASE_WINDOW_HEIGHT }).catch(() => {})
+  }, 10000)
 }
 
 function activeSession(): any {
@@ -44,6 +63,8 @@ function appendHistory(role: 'me' | 'them', text: string) {
   all[key] = [...(all[key] || []), { role, text, ts: Date.now() }].slice(-500)
   localStorage.setItem('kaya-pet-history', JSON.stringify(all))
 }
+
+if (isTauri) installLinkHandler((url) => { void invoke('open_url', { url }) })
 
 // ---------- 交互：单击发消息、拖动移动、右键设置 ----------
 const stage = $('stage')

@@ -1,5 +1,6 @@
 import { invoke } from '@tauri-apps/api/core'
 import { listen, emit } from '@tauri-apps/api/event'
+import { renderMarkdown, installLinkHandler } from './lib/markdown'
 
 interface SessionEntry { key: string; node: string; sessionId?: string; alias?: string; label: string; lastText?: string; lastAt?: number; clientSession?: string }
 interface Msg { role: 'me' | 'them'; text: string; ts: number }
@@ -83,7 +84,8 @@ function renderDetail() {
   for (const m of list) {
     const div = document.createElement('div')
     div.className = 'msg ' + (m.role === 'me' ? 'me' : 'them')
-    div.textContent = m.text
+    if (m.role === 'them') div.innerHTML = `<div class="markdown-body">${renderMarkdown(m.text)}</div>`
+    else div.textContent = m.text
     const ts = document.createElement('div'); ts.className = 'ts'; ts.textContent = new Date(m.ts).toLocaleString()
     div.appendChild(ts)
     hist.appendChild(div)
@@ -243,5 +245,7 @@ void listen('mqtt-message', (e: any) => {
   s.lastText = m.text.slice(0, 80); s.lastAt = Date.now(); save()
   renderList(); renderDetail()
 })
+
+installLinkHandler((url) => { void invoke('open_url', { url }) })
 
 load(); renderList(); renderDetail(); void loadConfig()
