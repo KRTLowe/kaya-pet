@@ -1,5 +1,7 @@
 # Kaya Pet
 
+![Kaya 桌面宠物 · 四种姿态](docs/showcase.png)
+
 Windows 桌面宠物 + MQTT 聊天客户端。透明贴图角色常驻桌面顶部，快捷键唤出输入框，直接把消息送到 DSH 智能体会话。
 
 渲染引擎来自 [KomaRig](https://github.com/haskaomni/koma-rig)（MIT）：WebGL 网格形变 + 弹簧物理，不依赖 Live2D / Cubism SDK。
