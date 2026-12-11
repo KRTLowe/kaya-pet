@@ -221,16 +221,21 @@ void listen('mqtt-spawn', (e: any) => {
   }
 })
 
-// 连接状态显示，便于排查
-void listen('mqtt-status', (e: any) => {
-  const st = e.payload as { state: string; detail?: string }
+// 连接状态显示：事件 + 打开时补查（事件只在连上那一刻发一次，窗口后开就收不到）
+function applyStatus(st: { state?: string; detail?: string }) {
   const el = $('conn-note')
   if (!el) return
-  if (st.state === 'connected') { el.textContent = 'MQTT 已连接'; el.className = 'conn-note on' }
-  else if (st.state === 'error') { el.textContent = 'MQTT 异常：' + (st.detail || ''); el.className = 'conn-note err' }
-  else if (st.state === 'receipt') { el.textContent = 'MQTT 已连接 · 回执 ' + (st.detail || ''); el.className = 'conn-note on' }
-  else { el.textContent = 'MQTT ' + st.state; el.className = 'conn-note' }
-})
+  const state = st?.state || 'unknown'
+  if (state === 'connected') { el.textContent = 'MQTT 已连接'; el.className = 'conn-note on' }
+  else if (state === 'receipt') { el.textContent = 'MQTT 已连接 · 回执 ' + (st.detail || ''); el.className = 'conn-note on' }
+  else if (state === 'error') { el.textContent = 'MQTT 异常：' + (st.detail || ''); el.className = 'conn-note err' }
+  else if (state === 'connecting') { el.textContent = '正在连接 MQTT…'; el.className = 'conn-note' }
+  else { el.textContent = 'MQTT ' + state; el.className = 'conn-note' }
+}
+
+void listen('mqtt-status', (e: any) => applyStatus(e.payload))
+invoke('mqtt_state').then((st) => applyStatus(st as any)).catch(() => {})
+window.addEventListener('focus', () => { invoke('mqtt_state').then((st) => applyStatus(st as any)).catch(() => {}) })
 
 // Kaya 发来的消息
 void listen('mqtt-message', (e: any) => {

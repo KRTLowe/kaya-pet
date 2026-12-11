@@ -43,6 +43,8 @@ struct AppState {
     client_session: Mutex<String>,
     /// 最近一次 spawn 结果，供前端轮询兜底（事件可能被窗口节流错过）。
     last_spawn: Mutex<Option<SpawnPayload>>,
+    /// 最近一次 MQTT 状态，供窗口打开时补查（事件只在连上那一刻发一次，后来打开的窗口收不到）。
+    last_status: Mutex<StatusPayload>,
 }
 
 static GENERATION: AtomicU64 = AtomicU64::new(0);
@@ -58,6 +60,12 @@ struct SpawnPayload {
 struct StatusPayload {
     state: String,
     detail: String,
+}
+
+impl Default for StatusPayload {
+    fn default() -> Self {
+        Self { state: "unknown".into(), detail: String::new() }
+    }
 }
 
 #[derive(Clone, Serialize)]
@@ -240,6 +248,12 @@ fn take_spawn_result(state: State<'_, AppState>) -> Option<SpawnPayload> {
 }
 
 /// 用系统默认浏览器打开链接（避免 WebView 内部导航）。
+/// 查询当前 MQTT 状态（窗口打开时补一次，避免只依赖事件错过）。
+#[tauri::command]
+fn mqtt_state(state: State<'_, AppState>) -> StatusPayload {
+    state.last_status.lock().unwrap().clone()
+}
+
 #[tauri::command]
 fn open_url(url: String) -> Result<(), String> {
     let trimmed = url.trim();
@@ -336,6 +350,15 @@ fn set_always_on_top(window: tauri::Window, on: bool) -> Result<(), String> {
     window.set_always_on_top(on).map_err(|e| e.to_string())
 }
 
+/// 记录并广播 MQTT 状态；后开的窗口靠 `mqtt_state` 命令补查。
+fn emit_status(app: &tauri::AppHandle, state: &str, detail: &str) {
+    let payload = StatusPayload { state: state.to_string(), detail: detail.to_string() };
+    if let Some(st) = app.try_state::<AppState>() {
+        *st.last_status.lock().unwrap() = payload.clone();
+    }
+    let _ = app.emit("mqtt-status", payload);
+}
+
 fn spawn_mqtt(app: tauri::AppHandle, cfg: Config) {
     let generation = GENERATION.fetch_add(1, Ordering::SeqCst) + 1;
     tauri::async_runtime::spawn(async move {
@@ -344,12 +367,12 @@ fn spawn_mqtt(app: tauri::AppHandle, cfg: Config) {
         if let Some(old) = old {
             let _ = old.disconnect().await;
         }
-        let _ = app.emit("mqtt-status", StatusPayload { state: "connecting".into(), detail: "正在连接…".into() });
+        emit_status(&app, "connecting", "正在连接…");
 
         let (host, port, tls) = match parse_broker(&cfg.broker_url) {
             Ok(v) => v,
             Err(e) => {
-                let _ = app.emit("mqtt-status", StatusPayload { state: "error".into(), detail: e });
+                emit_status(&app, "error", &e);
                 return;
             }
         };
@@ -366,7 +389,7 @@ fn spawn_mqtt(app: tauri::AppHandle, cfg: Config) {
         let (client, mut eventloop) = AsyncClient::new(opts, 64);
         let node = cfg.node_id.clone();
         if let Err(e) = client.subscribe(format!("dsh/v1/{node}/inbox/#"), QoS::AtLeastOnce).await {
-            let _ = app.emit("mqtt-status", StatusPayload { state: "error".into(), detail: e.to_string() });
+            emit_status(&app, "error", &e.to_string());
             return;
         }
         let _ = client.subscribe(format!("dsh/v1/{node}/receipt/#"), QoS::AtLeastOnce).await;
@@ -381,7 +404,7 @@ fn spawn_mqtt(app: tauri::AppHandle, cfg: Config) {
             }
             match eventloop.poll().await {
                 Ok(Event::Incoming(Packet::ConnAck(_))) => {
-                    let _ = app.emit("mqtt-status", StatusPayload { state: "connected".into(), detail: "已连接".into() });
+                    emit_status(&app, "connected", "已连接");
                 }
                 Ok(Event::Incoming(Packet::Publish(p))) => {
                     let Ok(value) = serde_json::from_slice::<serde_json::Value>(&p.payload) else { continue };
@@ -448,7 +471,7 @@ fn spawn_mqtt(app: tauri::AppHandle, cfg: Config) {
                         )
                         .map(|b| b["status"].as_str().unwrap_or("").to_string())
                         .unwrap_or_default();
-                        let _ = app.emit("mqtt-status", StatusPayload { state: "receipt".into(), detail: status });
+                        emit_status(&app, "receipt", &status);
                     }
                 }
                 Ok(_) => {}
@@ -456,7 +479,7 @@ fn spawn_mqtt(app: tauri::AppHandle, cfg: Config) {
                     if GENERATION.load(Ordering::SeqCst) != generation {
                         break;
                     }
-                    let _ = app.emit("mqtt-status", StatusPayload { state: "error".into(), detail: e.to_string() });
+                    emit_status(&app, "error", &e.to_string());
                     tokio::time::sleep(Duration::from_secs(3)).await;
                 }
             }
@@ -567,6 +590,7 @@ fn main() {
                 client: Mutex::new(None),
                 client_session: Mutex::new(client_session),
                 last_spawn: Mutex::new(None),
+                last_status: Mutex::new(StatusPayload::default()),
             });
             Ok(())
         })
@@ -577,7 +601,7 @@ fn main() {
                 let _ = window.hide();
             }
         })
-        .invoke_handler(tauri::generate_handler![get_config, save_config, connect, send_message, show_sessions, hide_window, set_always_on_top, cursor_relative, open_url, set_window_height, take_spawn_result, set_click_through, show_quick, show_settings, spawn_session])
+        .invoke_handler(tauri::generate_handler![get_config, save_config, connect, send_message, show_sessions, hide_window, set_always_on_top, cursor_relative, open_url, mqtt_state, set_window_height, take_spawn_result, set_click_through, show_quick, show_settings, spawn_session])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
 }
