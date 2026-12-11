@@ -1,0 +1,342 @@
+{
+  "schema": "komarig/v1",
+  "generator": "KomaRig (Gemini Nano Banana 3)",
+  "id": "kaya-chibi-float-20261210",
+  "name": "Kaya Chibi Float · No-Mouth",
+  "width": 320,
+  "height": 320,
+  "createdWith": "nano-banana-3",
+  "createdAt": "2026-12-10T05:56:00.000Z",
+  "modelNote": "无口角色配置：张嘴图层隐藏，mouthOpenY 锁定为 0（10 层）",
+  "landmarks": {
+    "headPivot": {
+      "x": 0.495,
+      "y": 0.536
+    },
+    "headCenter": {
+      "x": 0.495,
+      "y": 0.42
+    },
+    "faceRadius": {
+      "rx": 0.165,
+      "ry": 0.145
+    },
+    "leftEye": {
+      "x": 0.408,
+      "y": 0.435,
+      "w": 0.086,
+      "h": 0.065
+    },
+    "rightEye": {
+      "x": 0.584,
+      "y": 0.435,
+      "w": 0.086,
+      "h": 0.065
+    },
+    "mouth": {
+      "x": 0.495,
+      "y": 0.51,
+      "w": 0.025,
+      "h": 0.015
+    },
+    "leftBrow": {
+      "x": 0.41,
+      "y": 0.398,
+      "w": 0.065
+    },
+    "rightBrow": {
+      "x": 0.582,
+      "y": 0.398,
+      "w": 0.065
+    },
+    "leftCheek": {
+      "x": 0.375,
+      "y": 0.485
+    },
+    "rightCheek": {
+      "x": 0.615,
+      "y": 0.485
+    },
+    "bustCenter": {
+      "x": 0.496,
+      "y": 0.605,
+      "w": 0.18,
+      "h": 0.15
+    },
+    "hairRootL": {
+      "x": 0.388,
+      "y": 0.118
+    },
+    "hairRootR": {
+      "x": 0.592,
+      "y": 0.128
+    },
+    "bangsRoot": {
+      "x": 0.488,
+      "y": 0.082
+    }
+  },
+  "parts": [
+    {
+      "id": "part_back_hair",
+      "name": "后发",
+      "role": "back_hair",
+      "zIndex": 10,
+      "visible": true,
+      "opacity": 1,
+      "depth": -0.68,
+      "pivot": {
+        "x": 0.495,
+        "y": 0.082
+      },
+      "bounds": {
+        "x": 0,
+        "y": 0,
+        "w": 1,
+        "h": 1
+      },
+      "meshCols": 14,
+      "meshRows": 18,
+      "physicsWeight": 0.65,
+      "followHead": 0.85,
+      "source": "nano-banana-3",
+      "promptHint": "Paint the COMPLETE, 100% SOLID back hair layer (the full curtain of hair hanging behind the head, neck, and torso) as a standalone Live2D asset. CRITICAL SOLID FILL — ZERO HOLLOW HOLE: Do NOT leave a transparent head-shaped, neck-shaped, shoulder-shaped, or body-shaped hole/cutout in the middle! Completely fill the ENTIRE center interior behind where the head, neck, shoulders, and torso stood with continuous, solid, flowing hair strands and deeper inner-hair shadow matching the character's exact hair palette and anime cel-shading. Remove the face, body, outfit, front bangs, and side twin-tails, leaving ONLY one unbroken solid back-hair sheet. CRITICAL NO-HOLLOW / AMODAL COMPLETION RULE: This layer must be a physically COMPLETE, 100% SOLID standalone Live2D texture asset — NEVER leave hollow cutouts, cookie-cutter voids, silhouette-shaped transparent holes (such as a head/neck/body-shaped hole in back hair or hair-shaped notches in clothing/eyebrows), or missing interior chunks where foreground parts overlapped. Solidly paint and reconstruct every previously occluded interior region of this part with consistent anime colors, soft inner shadows, and lineart so rotating or animating the part in Live2D never exposes empty gaps. CRITICAL PIXEL REGISTRATION RULE: Output on the EXACT same full canvas dimensions, framing, and scale as the input illustration. Every originally visible pixel of this part must align 1:1 with the input image (DO NOT crop, DO NOT recenter, DO NOT zoom, DO NOT shift).",
+      "file": "parts/10_back_hair.png"
+    },
+    {
+      "id": "part_body",
+      "name": "身体/服装",
+      "role": "body",
+      "zIndex": 25,
+      "visible": true,
+      "opacity": 1,
+      "depth": -0.15,
+      "pivot": {
+        "x": 0.495,
+        "y": 0.536
+      },
+      "bounds": {
+        "x": 0,
+        "y": 0,
+        "w": 1,
+        "h": 1
+      },
+      "meshCols": 16,
+      "meshRows": 16,
+      "physicsWeight": 0.35,
+      "followHead": 0.08,
+      "source": "nano-banana-3",
+      "promptHint": "Paint the COMPLETE, 100% SOLID neck, collar/choker, shoulders, outfit, arms, and body as a standalone Live2D rigging layer. Remove the head, face, and ALL hair strands. CRITICAL SOLID FILL — ZERO HAIR CUTOUTS: Completely reconstruct and paint solid skin, shoulders, collar, chest, sleeves, and clothing fabric underneath every area where hair locks, twin-tails, or back hair overlapped (ZERO transparent cutouts or hair-shaped holes). CRITICAL LIVE2D TALL NECK-PLUG REQUIREMENT: Do NOT stop the neck short at the chin line! Extend the neck cylinder substantially upward by ~50% (well past the original chin height up into the hidden lower-face / mouth-level area behind where the head sits) with a smooth rounded dome skin cap and gentle matching neck shading, so the head can tilt, turn, and nod ±30° over the neck plug without ever detaching or exposing a gap. CRITICAL NO-HOLLOW / AMODAL COMPLETION RULE: This layer must be a physically COMPLETE, 100% SOLID standalone Live2D texture asset — NEVER leave hollow cutouts, cookie-cutter voids, silhouette-shaped transparent holes (such as a head/neck/body-shaped hole in back hair or hair-shaped notches in clothing/eyebrows), or missing interior chunks where foreground parts overlapped. Solidly paint and reconstruct every previously occluded interior region of this part with consistent anime colors, soft inner shadows, and lineart so rotating or animating the part in Live2D never exposes empty gaps. CRITICAL PIXEL REGISTRATION RULE: Output on the EXACT same full canvas dimensions, framing, and scale as the input illustration. Every originally visible pixel of this part must align 1:1 with the input image (DO NOT crop, DO NOT recenter, DO NOT zoom, DO NOT shift).",
+      "file": "parts/25_body.png"
+    },
+    {
+      "id": "part_head_base",
+      "name": "脸部基底",
+      "role": "head_base",
+      "zIndex": 40,
+      "visible": true,
+      "opacity": 1,
+      "depth": 0.04,
+      "pivot": {
+        "x": 0.495,
+        "y": 0.536
+      },
+      "bounds": {
+        "x": 0,
+        "y": 0,
+        "w": 1,
+        "h": 1
+      },
+      "meshCols": 16,
+      "meshRows": 16,
+      "physicsWeight": 0,
+      "followHead": 1,
+      "source": "nano-banana-3",
+      "promptHint": "Paint the COMPLETE, 100% SOLID bald oval head and face skin base (full upper forehead/crown silhouette, temples, cheeks, ears, crisp V-shaped jawline and chin, subtle nose dot and cheek blush) as a standalone Live2D base head layer. CRITICAL SOLID FILL — ZERO CUTOUTS: Remove front bangs, side hair, eyes, eyebrows, mouth, body, and back hair — and solidly fill the ENTIRE forehead, eye sockets, and mouth area with smooth, seamless matching skin tone (ZERO transparent holes or bangs-shaped cutouts anywhere inside the oval head!). CRITICAL ZERO-NECK JAWLINE REQUIREMENT: Terminate razor-cleanly right along the bottom chin and jawline outline — leave ABSOLUTELY ZERO neck skin, ZERO neck stump, ZERO throat shadow, and ZERO collar pixels anywhere below the chin line (100% transparent immediately beneath the jawline, because the entire elongated neck belongs strictly to the separate body layer so head tilt/turn never causes double-neck shearing). CRITICAL NO-HOLLOW / AMODAL COMPLETION RULE: This layer must be a physically COMPLETE, 100% SOLID standalone Live2D texture asset — NEVER leave hollow cutouts, cookie-cutter voids, silhouette-shaped transparent holes (such as a head/neck/body-shaped hole in back hair or hair-shaped notches in clothing/eyebrows), or missing interior chunks where foreground parts overlapped. Solidly paint and reconstruct every previously occluded interior region of this part with consistent anime colors, soft inner shadows, and lineart so rotating or animating the part in Live2D never exposes empty gaps. CRITICAL PIXEL REGISTRATION RULE: Output on the EXACT same full canvas dimensions, framing, and scale as the input illustration. Every originally visible pixel of this part must align 1:1 with the input image (DO NOT crop, DO NOT recenter, DO NOT zoom, DO NOT shift).",
+      "file": "parts/40_head_base.png"
+    },
+    {
+      "id": "part_eye_l",
+      "name": "左眼",
+      "role": "eye_l",
+      "zIndex": 50,
+      "visible": true,
+      "opacity": 1,
+      "depth": 0.34,
+      "pivot": {
+        "x": 0.408,
+        "y": 0.435
+      },
+      "bounds": {
+        "x": 0,
+        "y": 0,
+        "w": 1,
+        "h": 1
+      },
+      "meshCols": 10,
+      "meshRows": 10,
+      "physicsWeight": 0,
+      "followHead": 1,
+      "source": "nano-banana-3",
+      "promptHint": "Paint ONLY the COMPLETE, UNBROKEN single eye on the LEFT side of the image (full upper/lower eyelashes, complete white sclera, colored iris, highlights) for Live2D eye rigging. If front bangs or hair strands crossed over any part of the eyelash or sclera, solidly complete the occluded portion so the eye is 100% whole with ZERO notches or gaps. Remove all skin, face, hair, eyebrows, and the other eye completely. CRITICAL PIXEL REGISTRATION RULE: Output on the EXACT same full canvas dimensions, framing, and scale as the input illustration. Every originally visible pixel of this part must align 1:1 with the input image (DO NOT crop, DO NOT recenter, DO NOT zoom, DO NOT shift).",
+      "file": "parts/50_eye_l.png"
+    },
+    {
+      "id": "part_eye_r",
+      "name": "右眼",
+      "role": "eye_r",
+      "zIndex": 51,
+      "visible": true,
+      "opacity": 1,
+      "depth": 0.34,
+      "pivot": {
+        "x": 0.584,
+        "y": 0.435
+      },
+      "bounds": {
+        "x": 0,
+        "y": 0,
+        "w": 1,
+        "h": 1
+      },
+      "meshCols": 10,
+      "meshRows": 10,
+      "physicsWeight": 0,
+      "followHead": 1,
+      "source": "nano-banana-3",
+      "promptHint": "Paint ONLY the COMPLETE, UNBROKEN single eye on the RIGHT side of the image (full upper/lower eyelashes, complete white sclera, colored iris, highlights) for Live2D eye rigging. If front bangs or hair strands crossed over any part of the eyelash or sclera, solidly complete the occluded portion so the eye is 100% whole with ZERO notches or gaps. Remove all skin, face, hair, eyebrows, and the other eye completely. CRITICAL PIXEL REGISTRATION RULE: Output on the EXACT same full canvas dimensions, framing, and scale as the input illustration. Every originally visible pixel of this part must align 1:1 with the input image (DO NOT crop, DO NOT recenter, DO NOT zoom, DO NOT shift).",
+      "file": "parts/51_eye_r.png"
+    },
+    {
+      "id": "part_eye_closed",
+      "name": "闭眼表情层",
+      "role": "eye_closed",
+      "zIndex": 54,
+      "visible": true,
+      "opacity": 1,
+      "depth": 0.36,
+      "pivot": {
+        "x": 0.495,
+        "y": 0.435
+      },
+      "bounds": {
+        "x": 0,
+        "y": 0,
+        "w": 1,
+        "h": 1
+      },
+      "meshCols": 10,
+      "meshRows": 8,
+      "physicsWeight": 0,
+      "followHead": 1,
+      "source": "nano-banana-3",
+      "promptHint": "Generate ONLY the matching closed-eye anime eyelashes (both left and right eyes gently closed in crisp, continuous curved eyelash lines matching the character's exact art style) positioned at the EXACT same eye coordinates as the input image. Do not notch or break the lashes where bangs overlap. Everything else on the canvas must be completely transparent. CRITICAL PIXEL REGISTRATION RULE: Output on the EXACT same full canvas dimensions, framing, and scale as the input illustration. Every originally visible pixel of this part must align 1:1 with the input image (DO NOT crop, DO NOT recenter, DO NOT zoom, DO NOT shift).",
+      "file": "parts/54_eye_closed.png"
+    },
+    {
+      "id": "part_mouth",
+      "name": "嘴巴(闭)",
+      "role": "mouth",
+      "zIndex": 56,
+      "visible": true,
+      "opacity": 1,
+      "depth": 0.36,
+      "pivot": {
+        "x": 0.495,
+        "y": 0.51
+      },
+      "bounds": {
+        "x": 0,
+        "y": 0,
+        "w": 1,
+        "h": 1
+      },
+      "meshCols": 8,
+      "meshRows": 8,
+      "physicsWeight": 0,
+      "followHead": 1,
+      "source": "nano-banana-3",
+      "promptHint": "Extract ONLY the character's complete, clean neutral mouth line from the input illustration. Everything else must be completely transparent. CRITICAL PIXEL REGISTRATION RULE: Output on the EXACT same full canvas dimensions, framing, and scale as the input illustration. Every originally visible pixel of this part must align 1:1 with the input image (DO NOT crop, DO NOT recenter, DO NOT zoom, DO NOT shift).",
+      "file": "parts/56_mouth.png"
+    },
+    {
+      "id": "part_mouth_open",
+      "name": "张嘴图层（无口禁用）",
+      "role": "mouth_open",
+      "zIndex": 57,
+      "visible": false,
+      "opacity": 1,
+      "depth": 0.36,
+      "pivot": {
+        "x": 0.495,
+        "y": 0.51
+      },
+      "bounds": {
+        "x": 0,
+        "y": 0,
+        "w": 1,
+        "h": 1
+      },
+      "meshCols": 8,
+      "meshRows": 8,
+      "physicsWeight": 0,
+      "followHead": 1,
+      "source": "nano-banana-3",
+      "promptHint": "Generate ONLY a complete, solid cute open anime speaking mouth (soft pink inner mouth cavity with upper teeth hint matching the character's exact lineart and style) at the EXACT same mouth position as the input image. Everything else must be completely transparent. CRITICAL PIXEL REGISTRATION RULE: Output on the EXACT same full canvas dimensions, framing, and scale as the input illustration. Every originally visible pixel of this part must align 1:1 with the input image (DO NOT crop, DO NOT recenter, DO NOT zoom, DO NOT shift).",
+      "file": "parts/57_mouth_open.png"
+    },
+    {
+      "id": "part_eyebrows",
+      "name": "眉毛",
+      "role": "eyebrows",
+      "zIndex": 58,
+      "visible": true,
+      "opacity": 1,
+      "depth": 0.38,
+      "pivot": {
+        "x": 0.495,
+        "y": 0.398
+      },
+      "bounds": {
+        "x": 0,
+        "y": 0,
+        "w": 1,
+        "h": 1
+      },
+      "meshCols": 12,
+      "meshRows": 6,
+      "physicsWeight": 0,
+      "followHead": 1,
+      "source": "nano-banana-3",
+      "promptHint": "Paint ONLY the two COMPLETE, UNBROKEN eyebrows (matching the character's exact brow style and color). Solidly complete any section hidden behind front bangs so each eyebrow is a smooth, continuous stroke with ZERO gaps or cutouts. Remove all skin, eyes, hair, and body. CRITICAL PIXEL REGISTRATION RULE: Output on the EXACT same full canvas dimensions, framing, and scale as the input illustration. Every originally visible pixel of this part must align 1:1 with the input image (DO NOT crop, DO NOT recenter, DO NOT zoom, DO NOT shift).",
+      "file": "parts/58_eyebrows.png"
+    },
+    {
+      "id": "part_front_hair",
+      "name": "前刘海/鬓角",
+      "role": "front_hair",
+      "zIndex": 70,
+      "visible": true,
+      "opacity": 1,
+      "depth": 0.56,
+      "pivot": {
+        "x": 0.488,
+        "y": 0.082
+      },
+      "bounds": {
+        "x": 0,
+        "y": 0,
+        "w": 1,
+        "h": 1
+      },
+      "meshCols": 16,
+      "meshRows": 16,
+      "physicsWeight": 0.45,
+      "followHead": 1,
+      "source": "nano-banana-3",
+      "promptHint": "Paint the COMPLETE, SOLID front hair bangs, crown top hair parting, and face-framing side cheek locks (鬓角) as a standalone Live2D front-hair layer. Keep all hair strands solid and continuous (reconstruct any tiny section hidden behind hairpins/accessories if separated, leaving no accidental holes). Remove the face, eyes, mouth, body, outfit, back hair, and rear twin-tails cleanly. CRITICAL NO-HOLLOW / AMODAL COMPLETION RULE: This layer must be a physically COMPLETE, 100% SOLID standalone Live2D texture asset — NEVER leave hollow cutouts, cookie-cutter voids, silhouette-shaped transparent holes (such as a head/neck/body-shaped hole in back hair or hair-shaped notches in clothing/eyebrows), or missing interior chunks where foreground parts overlapped. Solidly paint and reconstruct every previously occluded interior region of this part with consistent anime colors, soft inner shadows, and lineart so rotating or animating the part in Live2D never exposes empty gaps. CRITICAL PIXEL REGISTRATION RULE: Output on the EXACT same full canvas dimensions, framing, and scale as the input illustration. Every originally visible pixel of this part must align 1:1 with the input image (DO NOT crop, DO NOT recenter, DO NOT zoom, DO NOT shift).",
+      "file": "parts/70_front_hair.png"
+    }
+  ],
+  "mouthLocked": true
+}

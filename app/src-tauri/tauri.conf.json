@@ -1,0 +1,66 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Kaya Pet",
+  "version": "0.1.0",
+  "identifier": "com.kalos.kaya.pet",
+  "build": {
+    "frontendDist": "../dist",
+    "devUrl": "http://localhost:5173",
+    "beforeDevCommand": "pnpm dev",
+    "beforeBuildCommand": "pnpm build"
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "Kaya Pet",
+        "label": "main",
+        "width": 280,
+        "height": 360,
+        "transparent": true,
+        "decorations": false,
+        "alwaysOnTop": true,
+        "skipTaskbar": true,
+        "resizable": false,
+        "shadow": false,
+        "center": false,
+        "url": "index.html"
+      },
+      {
+        "title": "Kaya Quick",
+        "label": "quick",
+        "width": 560,
+        "height": 96,
+        "visible": false,
+        "transparent": true,
+        "decorations": false,
+        "alwaysOnTop": true,
+        "skipTaskbar": true,
+        "resizable": false,
+        "center": true,
+        "shadow": false,
+        "url": "quick.html"
+      },
+      {
+        "title": "Kaya 会话",
+        "label": "sessions",
+        "width": 760,
+        "height": 560,
+        "visible": false,
+        "decorations": true,
+        "resizable": true,
+        "center": true,
+        "url": "sessions.html"
+      }
+    ],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": false,
+    "icon": [
+      "icons/icon.png",
+      "icons/icon.ico"
+    ]
+  }
+}

@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"/><title>Kaya 会话</title><link rel="stylesheet" href="/src/sessions.css"/></head>
+<body>
+  <header>
+    <h2>Kaya 会话</h2>
+    <nav><button id="tab-sessions-btn" class="tab active">会话记录</button><button id="tab-settings-btn" class="tab">设置</button></nav>
+  </header>
+  <main>
+    <section id="tab-sessions">
+      <aside>
+        <div id="session-list"></div>
+        <div id="add-box">
+          <div class="hint">新建 Kaya 会话（让 Kaya 开新会话）</div>
+          <input id="spawn-task" placeholder="首条消息，例如：你好，我们来聊聊" />
+          <button id="spawn-btn">新建并与 Kaya 对话</button>
+          <div id="spawn-note" class="spawn-note"></div>
+          <div class="hint" style="margin-top:8px">或手动添加已有会话</div>
+          <input id="add-node" placeholder="节点，如 node-a" />
+          <input id="add-session" placeholder="会话 ID（留空则用别名）" />
+          <input id="add-alias" placeholder="别名，如 kaya" />
+          <button id="add-btn">添加</button>
+        </div>
+      </aside>
+      <div id="detail">
+        <div id="detail-head"><span id="detail-title">未选择会话</span><button id="activate-btn">激活此会话</button></div>
+        <div id="history"></div>
+      </div>
+    </section>
+    <section id="tab-settings" class="hidden">
+      <div class="settings-grid">
+        <label>Broker<input id="cfg-broker" placeholder="mqtts://mqtt.example.com:8883"/></label>
+        <label>用户名<input id="cfg-user"/></label>
+        <label>密码<input id="cfg-pass" type="password"/></label>
+        <label>本机节点 ID<input id="cfg-node"/></label>
+        <label>本机别名<input id="cfg-alias"/></label>
+        <label>默认目标节点<input id="cfg-target-node"/></label>
+        <label>默认目标别名<input id="cfg-target-alias"/></label>
+        <div class="row"><button id="cfg-save">保存并重连</button><span id="cfg-note"></span></div>
+      </div>
+    </section>
+  </main>
+  <script type="module" src="/src/sessions.ts"></script>
+</body></html>

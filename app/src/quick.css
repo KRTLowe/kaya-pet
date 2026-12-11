@@ -1,0 +1,10 @@
+html,body{margin:0;padding:0;background:transparent;overflow:hidden;font-family:"Segoe UI","PingFang SC",sans-serif}
+body{display:flex;align-items:center;justify-content:center;height:100vh}
+#bar{display:flex;align-items:center;gap:10px;width:520px;background:rgba(28,30,38,0.94);border:1px solid rgba(255,255,255,0.12);border-radius:16px;padding:14px 16px;box-shadow:0 12px 40px rgba(0,0,0,0.35)}
+#chip{display:flex;align-items:center;gap:6px;max-width:170px;background:rgba(255,255,255,0.1);border:0;border-radius:10px;padding:8px 10px;color:#e8e8ee;font-size:12px;cursor:pointer;white-space:nowrap;overflow:hidden}
+#chip .chev{opacity:.7}
+#session-label{overflow:hidden;text-overflow:ellipsis}
+#quick-input{flex:1;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.1);border-radius:10px;padding:9px 12px;color:#fff;font-size:14px;outline:none}
+#quick-input::placeholder{color:rgba(255,255,255,0.45)}
+#quick-send{background:#3b82f6;border:0;border-radius:10px;padding:9px 16px;color:#fff;font-size:13px;cursor:pointer}
+#toast{position:fixed;bottom:6px;left:50%;transform:translateX(-50%);font-size:11px;color:rgba(255,255,255,0.7)}
